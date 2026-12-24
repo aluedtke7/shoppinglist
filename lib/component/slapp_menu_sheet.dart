@@ -2,18 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:theme_provider/theme_provider.dart';
 
 import 'package:shoppinglist/application.dart';
 import 'package:shoppinglist/component/dialogs.dart';
 import 'package:shoppinglist/component/i18n_util.dart';
-import 'package:shoppinglist/model/pref_keys.dart';
 import 'package:shoppinglist/provider/pocket_base_prov.dart';
+import 'package:shoppinglist/provider/ui_style_provider.dart';
 import 'package:shoppinglist/service/config_service.dart';
 import 'package:shoppinglist/view/login_page.dart';
 
 Future<void> showSlappMenu(BuildContext context) {
+  final pbp = context.read<PocketBaseProvider>();
+  if (pbp.isAuth) {
+    // Only the shopping list keeps the active articles up to date, but the menu needs them on every page.
+    pbp.fetchActive().catchError((e) => debugPrint('Failed to refresh the active articles: $e'));
+  }
   return showModalBottomSheet(
     context: context,
     useSafeArea: true,
@@ -72,6 +76,11 @@ class SlappMenuSheet extends StatelessWidget {
                 onTap: () => ThemeProvider.controllerOf(context).nextTheme(),
               ),
               _MenuTile(
+                icon: Icons.auto_awesome_outlined,
+                title: i18n(context).com_use_classic_style,
+                onTap: () => context.read<UiStyleProvider>().toggle(),
+              ),
+              _MenuTile(
                 icon: Icons.language,
                 title: i18n(context).com_change_language,
                 trailing: Text(language, style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -121,9 +130,11 @@ class SlappMenuSheet extends StatelessWidget {
       serverUrl,
     );
     if (value != null && value.isNotEmpty) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(PrefKeys.serverUrlPrefsKey, value);
-      pbp.setPocketBaseUrl(value);
+      final wasAuth = pbp.isAuth;
+      await pbp.changeServerUrl(value);
+      if (wasAuth && !pbp.isAuth && context.mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, LoginPage.routeName, (route) => false);
+      }
     }
   }
 

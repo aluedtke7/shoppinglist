@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:pocketbase/pocketbase.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shoppinglist/model/article.dart';
+import 'package:shoppinglist/model/pref_keys.dart';
 import 'package:shoppinglist/model/recipe.dart';
 import 'package:shoppinglist/provider/fetch_dummy.dart'
     if (dart.library.html) 'package:shoppinglist/provider/fetch_stub.dart';
@@ -53,9 +55,9 @@ class PocketBaseProvider extends ChangeNotifier {
   Future<RecordModel> updateArticle(Article article) => _articles.updateArticle(article);
   Future<RecordModel> toggleinCart(Article article) => _articles.toggleinCart(article);
   Future<void> endShopping() => _articles.endShopping();
-  Future<void> subscribeActive() => _articles.subscribeActive();
-  Future<void> unsubscribeActive() => _articles.unsubscribeActive();
-  Future<void> resubscribeActive() => _articles.resubscribeActive();
+  Future<void> subscribeActive(Object subscriber) => _articles.subscribeActive(subscriber);
+  Future<void> unsubscribeActive(Object subscriber) => _articles.unsubscribeActive(subscriber);
+  Future<void> resubscribeActive(Object subscriber) => _articles.resubscribeActive(subscriber);
 
   // --- Recipes ---
   List<Recipe> get allRecipes => _recipes.all;
@@ -92,12 +94,32 @@ class PocketBaseProvider extends ChangeNotifier {
   }
 
   // --- Connection ---
+  /// The url of the server in use, empty as long as there is none.
+  final serverUrl = ValueNotifier<String>('');
+
+  /// Connects to another server from now on and remembers it for the next app start.
+  /// Logs out first, since the login is only valid for (and must only be sent to) the old server.
+  Future<void> changeServerUrl(String url) async {
+    if (url == serverUrl.value) return;
+    final wasAuth = isAuth;
+    if (wasAuth) {
+      await logout();
+    }
+    setPocketBaseUrl(url);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(PrefKeys.serverUrlPrefsKey, url);
+    if (wasAuth) {
+      notifyListeners();
+    }
+  }
+
   void setPocketBaseUrl(String url) {
     // for a local PocketBase installation, the default url is 'http://localhost:8090'
     _pb = PocketBase(
       url,
       httpClientFactory: kIsWeb ? () => getClient() : null,
     );
+    serverUrl.value = url;
   }
 
   Future<bool> ensurePocketBaseIsLoaded() async {

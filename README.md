@@ -20,6 +20,7 @@ on [fly.io](https://github.com/pocketbase/pocketbase/discussions/537) (discussio
 - New feature: biometric authentication (fingerprint, face recognition)
 - recipes
 - several themes with custom options including dark modes
+- two UI styles (modern and classic), switchable in the menu
 - localization (English and German)
 - it works on Android, iOS, Linux, macOS, Windows and Web (also WebAssembly)
 

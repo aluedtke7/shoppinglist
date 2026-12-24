@@ -7,7 +7,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shoppinglist/component/dialogs.dart';
 import 'package:shoppinglist/component/i18n_util.dart';
 import 'package:shoppinglist/component/selected_page.dart';
@@ -51,6 +50,7 @@ class _LoginCardState extends State<_LoginCard> {
   final _passwordController = TextEditingController();
   final FocusNode _emailFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
+  late final PocketBaseProvider _pbp = context.read<PocketBaseProvider>();
   final BiometricAuthService _biometric = BiometricAuthService();
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   var _hidePW = true;
@@ -68,11 +68,13 @@ class _LoginCardState extends State<_LoginCard> {
     // Reset global flag and local flag when returning to login page (after logout)
     _globalBiometricInProgress = false;
     _biometricAttempted = false;
+    _pbp.serverUrl.addListener(_onServerUrlChanged);
     _initBiometricLogin();
   }
 
   @override
   void dispose() {
+    _pbp.serverUrl.removeListener(_onServerUrlChanged);
     _biometric.stop();
     _emailController.dispose();
     _passwordController.dispose();
@@ -123,9 +125,14 @@ class _LoginCardState extends State<_LoginCard> {
     });
   }
 
+  /// The url can also be changed outside of this page, in the menu.
+  void _onServerUrlChanged() {
+    setState(() {
+      _serverUrl = _pbp.serverUrl.value;
+    });
+  }
+
   Future<void> _savePrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    prefs.setString(PrefKeys.serverUrlPrefsKey, _serverUrl);
     if (_email.isNotEmpty) {
       await _secureStorage.write(key: PrefKeys.lastEmailSecureKey, value: _email);
     }
@@ -215,13 +222,6 @@ class _LoginCardState extends State<_LoginCard> {
     }
   }
 
-  void _setServerUrl(String value) {
-    setState(() {
-      _serverUrl = value;
-    });
-    _savePrefs();
-  }
-
   @override
   Widget build(BuildContext context) {
     final showBiometricButton = _canUseBiometric && _savedPassword.isNotEmpty && _email.isNotEmpty;
@@ -266,7 +266,7 @@ class _LoginCardState extends State<_LoginCard> {
                         _buildSubmitRow(context, showBiometricButton: showBiometricButton),
                         const Spacer(),
                         const SizedBox(height: 40),
-                        _ServerCard(serverUrl: _serverUrl, onUrlSet: _setServerUrl),
+                        _ServerCard(serverUrl: _serverUrl, onUrlSet: _pbp.changeServerUrl),
                       ],
                     ),
                   ),

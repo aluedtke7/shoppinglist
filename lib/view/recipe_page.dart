@@ -41,9 +41,11 @@ class _RecipePageState extends State<RecipePage> {
     try {
       await Future.wait([_fetchAllRecipes(pbp)]);
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 

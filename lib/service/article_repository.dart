@@ -23,6 +23,7 @@ class ArticleRepository {
   List<Article> _allArticles = [];
   List<Article> _searchArticles = [];
   Future<UnsubscribeFunc?>? _subscription;
+  final _subscribers = <Object>{};
 
   List<Article> get active => _active;
   List<Article> get all => _allArticles;
@@ -90,13 +91,15 @@ class ArticleRepository {
     return _pbSync()!.collection(_shoppingListCollection).update(article.id, body: updatedArticle.toJson());
   }
 
+  /// Takes the articles in the cart off the shopping list. Asks the server for them and changes
+  /// only the two flags, because [active] is outdated while no page is subscribed.
   Future<void> endShopping() async {
     await _ensurePb();
-    final inCartItems = _active.where((element) => element.inCart).toList();
-    for (var itm in inCartItems) {
-      final updatedItm = itm.copyWith(inCart: false, active: false);
-      updateArticle(updatedItm);
-    }
+    final articles = _pbSync()!.collection(_shoppingListCollection);
+    final inCart = await articles.getFullList(filter: 'active = true && inCart = true');
+    await Future.wait([
+      for (final record in inCart) articles.update(record.id, body: {'inCart': false, 'active': false}),
+    ]);
   }
 
   /// Marks each article (by id) as active and not in cart, taking the amount from
@@ -136,8 +139,13 @@ class ArticleRepository {
   }
 
   /// Listens for changes of the shopping list, e.g. made on other devices.
-  /// Does nothing if already subscribed, so repeated calls don't stack up listeners.
-  Future<void> subscribeActive() async {
+  /// All subscribers share one listener, so repeated calls don't stack up listeners.
+  Future<void> subscribeActive(Object subscriber) async {
+    _subscribers.add(subscriber);
+    await _ensureSubscribed();
+  }
+
+  Future<void> _ensureSubscribed() async {
     _subscription ??= _subscribe();
     try {
       await _subscription;
@@ -147,8 +155,17 @@ class ArticleRepository {
     }
   }
 
+  /// Stops listening once the last subscriber is gone. When one page replaces another, the new
+  /// one subscribes before the old one is disposed, so the old one must not end the subscription.
+  Future<void> unsubscribeActive(Object subscriber) async {
+    _subscribers.remove(subscriber);
+    if (_subscribers.isEmpty) {
+      await _cancelSubscription();
+    }
+  }
+
   /// Removes only this repository's listener, so other subscriptions stay intact.
-  Future<void> unsubscribeActive() async {
+  Future<void> _cancelSubscription() async {
     final subscription = _subscription;
     _subscription = null;
     UnsubscribeFunc? unsubscribe;
@@ -162,9 +179,13 @@ class ArticleRepository {
 
   /// Replaces the subscription by a fresh one. Dropping the only listener closes the realtime
   /// connection, so this also recovers from a connection that silently died (e.g. after sleep).
-  Future<void> resubscribeActive() async {
-    await unsubscribeActive();
-    await subscribeActive();
+  Future<void> resubscribeActive(Object subscriber) async {
+    _subscribers.add(subscriber);
+    await _cancelSubscription();
+    // The subscriber may be gone by now.
+    if (_subscribers.isNotEmpty) {
+      await _ensureSubscribed();
+    }
   }
 
   Future<UnsubscribeFunc?> _subscribe() async {

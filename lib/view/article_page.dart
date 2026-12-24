@@ -48,9 +48,11 @@ class _ArticlePageState extends State<ArticlePage> {
         showErrorSnackbar(context, e);
       }
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 

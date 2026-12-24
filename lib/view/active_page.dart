@@ -43,7 +43,7 @@ class _ActivePageState extends State<ActivePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    pbp?.unsubscribeActive();
+    pbp?.unsubscribeActive(this);
     super.dispose();
   }
 
@@ -54,7 +54,7 @@ class _ActivePageState extends State<ActivePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       pbp?.doHealthCheck();
       // The realtime connection may have died while the app was in the background.
-      pbp?.resubscribeActive();
+      pbp?.resubscribeActive(this);
       _fetchActive();
     }
   }
@@ -70,7 +70,7 @@ class _ActivePageState extends State<ActivePage> with WidgetsBindingObserver {
     });
     try {
       // Fresh subscription, so pull-to-refresh also revives a dead realtime connection.
-      pbp?.resubscribeActive();
+      pbp?.resubscribeActive(this);
       await Future.wait([
         _fetchActive(),
         pbp!.fetchAllRecipes(),
@@ -342,9 +342,9 @@ class _SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: 8,
         children: [
-          Text(label.toUpperCase(), style: style),
+          Expanded(child: Text(label.toUpperCase(), style: style)),
           Text('$count', style: style),
         ],
       ),

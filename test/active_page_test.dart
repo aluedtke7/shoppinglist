@@ -29,13 +29,13 @@ class FakePocketBaseProvider extends PocketBaseProvider {
   List<Article> get activeArticles => articles;
 
   @override
-  Future<void> subscribeActive() async {}
+  Future<void> subscribeActive(Object subscriber) async {}
 
   @override
-  Future<void> unsubscribeActive() async {}
+  Future<void> unsubscribeActive(Object subscriber) async {}
 
   @override
-  Future<void> resubscribeActive() async {}
+  Future<void> resubscribeActive(Object subscriber) async {}
 
   @override
   Future<void> fetchActive([bool doReload = false]) async {}
@@ -126,6 +126,19 @@ void main() {
     final text = tester.widget<Text>(find.text(longName));
     expect(text.maxLines, isNull);
     expect(tester.getSize(find.text(longName)).height, greaterThan(30));
+  });
+
+  testWidgets('wraps a long shop name and keeps the article count visible', (tester) async {
+    tester.view.physicalSize = const Size(400, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const shop = 'Bauernmarkt am Rathausplatz, Samstag vormittags';
+    const article = Article(id: '5', shop: shop, article: 'Eier', amount: 1, active: true);
+    await tester.pumpWidget(_app(FakePocketBaseProvider([article])));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopRight(find.text('1')).dx, lessThanOrEqualTo(400));
   });
 
   testWidgets('shows the empty hint without articles', (tester) async {

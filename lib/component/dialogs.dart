@@ -66,13 +66,18 @@ Future<bool?> showDeleteConfirmDialog(BuildContext context, String title, String
 }
 
 Future<bool?> showEndShoppingDialog(BuildContext context, PocketBaseProvider pbp) async {
-  return showConfirmDialog(context, i18n(context).drawer_end_shopping, i18n(context).drawer_end_shopping_q)
-      .then((value) {
-    if (value != null && value) {
-      pbp.endShopping();
+  final value =
+      await showConfirmDialog(context, i18n(context).drawer_end_shopping, i18n(context).drawer_end_shopping_q);
+  if (value != null && value) {
+    try {
+      await pbp.endShopping();
+    } on ClientException catch (e) {
+      if (context.mounted) {
+        showErrorSnackbar(context, e);
+      }
     }
-    return false;
-  });
+  }
+  return false;
 }
 
 Future<String?> showSettingsDialog(BuildContext context, String title, String info, String initVal) async {
@@ -94,7 +99,7 @@ Future<String?> showSettingsDialog(BuildContext context, String title, String in
         controller: textEditingController,
         textInputAction: TextInputAction.done,
         decoration: InputDecoration(
-          labelText: i18n(context).l_p_server_example,
+          labelText: i18n(ctx).l_p_server_example,
           errorText: validator(input),
         ),
         keyboardType: TextInputType.url,

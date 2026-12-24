@@ -13,9 +13,13 @@ class FakePocketBaseProvider extends PocketBaseProvider {
   FakePocketBaseProvider([this.articles = const []]);
 
   final List<Article> articles;
+  var fetchCount = 0;
 
   @override
   List<Article> get activeArticles => articles;
+
+  @override
+  Future<void> fetchActive([bool doReload = false]) async => fetchCount++;
 
   @override
   bool get isAuth => true;
@@ -27,14 +31,16 @@ class FakePocketBaseProvider extends PocketBaseProvider {
   String get userName => 'Anna';
 }
 
-Future<void> _openMenu(WidgetTester tester, Size windowSize, [List<Article> articles = const []]) async {
+Future<FakePocketBaseProvider> _openMenu(WidgetTester tester, Size windowSize,
+    [List<Article> articles = const []]) async {
+  final pbp = FakePocketBaseProvider(articles);
   tester.view.physicalSize = windowSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
     ChangeNotifierProvider<PocketBaseProvider>.value(
-      value: FakePocketBaseProvider(articles),
+      value: pbp,
       child: MaterialApp(
         theme: customThemes[1].data,
         locale: const Locale('de'),
@@ -50,6 +56,7 @@ Future<void> _openMenu(WidgetTester tester, Size windowSize, [List<Article> arti
   );
   await tester.tap(find.text('menu'));
   await tester.pumpAndSettle();
+  return pbp;
 }
 
 void main() {
@@ -69,6 +76,12 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Abmelden'), findsOneWidget);
     expect(tester.getBottomLeft(find.text('Abmelden')).dy, lessThan(620));
+  });
+
+  testWidgets('refreshes the active articles when opened', (tester) async {
+    final pbp = await _openMenu(tester, const Size(800, 620));
+
+    expect(pbp.fetchCount, 1);
   });
 
   testWidgets('scrolls the menu instead of overflowing in a very small window', (tester) async {

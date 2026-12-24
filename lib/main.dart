@@ -10,8 +10,16 @@ import 'package:provider/provider.dart';
 import 'package:theme_provider/theme_provider.dart';
 
 import 'package:shoppinglist/application.dart';
+import 'package:shoppinglist/classic/component/custom_themes.dart' as classic;
+import 'package:shoppinglist/classic/view/active_page.dart' as classic;
+import 'package:shoppinglist/classic/view/article_edit_page.dart' as classic;
+import 'package:shoppinglist/classic/view/article_page.dart' as classic;
+import 'package:shoppinglist/classic/view/login_page.dart' as classic;
+import 'package:shoppinglist/classic/view/recipe_edit_page.dart' as classic;
+import 'package:shoppinglist/classic/view/recipe_page.dart' as classic;
 import 'package:shoppinglist/component/custom_themes.dart';
 import 'package:shoppinglist/provider/pocket_base_prov.dart';
+import 'package:shoppinglist/provider/ui_style_provider.dart';
 import 'package:shoppinglist/src/generated/i18n/app_localizations.dart';
 import 'package:shoppinglist/view/active_page.dart';
 import 'package:shoppinglist/view/article_edit_page.dart';
@@ -21,10 +29,15 @@ import 'package:shoppinglist/view/recipe_page.dart';
 import 'package:shoppinglist/view/login_page.dart';
 import 'package:shoppinglist/view/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final uiStyle = await UiStyleProvider.load();
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => PocketBaseProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => PocketBaseProvider()),
+        ChangeNotifierProvider.value(value: uiStyle),
+      ],
       child: const MyApp(),
     ),
   );
@@ -63,13 +76,18 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    final isClassic = context.watch<UiStyleProvider>().style == UiStyle.classic;
+
     return ThemeProvider(
+      // Both styles use the same theme ids. The key makes a switch rebuild everything below, so the
+      // new style starts with its own version of the saved theme and without pages of the old style.
+      key: ValueKey(isClassic),
       onThemeChanged: (oldTheme, newTheme) {
         debugPrint('Theme: ${newTheme.id}');
       },
       loadThemeOnInit: true,
       saveThemesOnChange: true,
-      themes: customThemes,
+      themes: isClassic ? classic.customThemes : customThemes,
       child: ThemeConsumer(
         child: Consumer<PocketBaseProvider>(
           builder: (context, pbp, _) => MaterialApp(
@@ -85,21 +103,22 @@ class _MyAppState extends State<MyApp> {
             ],
             supportedLocales: APPLIC().supportedLocales(),
             home: pbp.isAuth
-                ? const ActivePage()
+                ? (isClassic ? const classic.ActivePage() : const ActivePage())
                 : FutureBuilder(
                     future: pbp.tryAutoLogin(),
-                    builder: (context, snapshot) =>
-                        snapshot.connectionState == ConnectionState.waiting ? const SplashScreen() : const LoginPage(),
+                    builder: (context, snapshot) => snapshot.connectionState == ConnectionState.waiting
+                        ? const SplashScreen()
+                        : (isClassic ? const classic.LoginPage() : const LoginPage()),
                   ),
             routes: {
               // LoginPage.routeName: (context) => const LoginPage(),
               // --- Views/Pages ---
-              ActivePage.routeName: (context) => const ActivePage(),
-              ArticlePage.routeName: (context) => const ArticlePage(),
-              RecipePage.routeName: (context) => const RecipePage(),
+              ActivePage.routeName: (context) => isClassic ? const classic.ActivePage() : const ActivePage(),
+              ArticlePage.routeName: (context) => isClassic ? const classic.ArticlePage() : const ArticlePage(),
+              RecipePage.routeName: (context) => isClassic ? const classic.RecipePage() : const RecipePage(),
               // --- Edits ---
-              ArticleEditPage.routeName: (context) => const ArticleEditPage(),
-              RecipeEditPage.routeName: (context) => const RecipeEditPage(),
+              ArticleEditPage.routeName: (context) => isClassic ? const classic.ArticleEditPage() : const ArticleEditPage(),
+              RecipeEditPage.routeName: (context) => isClassic ? const classic.RecipeEditPage() : const RecipeEditPage(),
             },
           ),
         ),
