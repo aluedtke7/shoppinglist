@@ -26,34 +26,23 @@ on [fly.io](https://github.com/pocketbase/pocketbase/discussions/537) (discussio
 
 ### Screenshots
 
-<p float="left">
-    <img src="./screenshots/login.png" title="The login page" width="30%" alt="The login page">
-    <img src="./screenshots/connection_to_pb.png" title="Connection to PocketBase" width="30%" alt="Connection to PocketBase">
-    <img src="./screenshots/connection_to_pb_local.png" title="Connection to a local PocketBase" width="30%" alt="Connection to a local PocketBase">
-</p>
-<p float="left">
-    <img src="./screenshots/shoppinglist-1.png" title="The shopping list" width="30%" alt="The shopping list">
-    <img src="./screenshots/dark_theme.png" title="A dark theme" width="30%" alt="A dark theme">
-    <img src="./screenshots/shoppinglist-2.png" title="Swipe right for amount" width="30%" alt="Swipe right for amount">
-</p>
-<p float="left">
-    <img src="./screenshots/shoppinglist-3.png" title="Swipe left for edit or duplicate" width="30%" alt="Swipe left for edit or duplicate">
-    <img src="./screenshots/shoppinglist-4.png" title="2 articles in cart" width="30%" alt="2 articles in cart">
-    <img src="./screenshots/search_article.png" title="Search article" width="30%" alt="Search article">
-</p>
-<p float="left">
-    <img src="./screenshots/recipe_list.png" title="Open drawer" width="30%" alt="Recipe list">
-    <img src="./screenshots/change_recipe.png" title="Article list" width="30%" alt="Change recipe">
-    <img src="./screenshots/select_recipe.png" title="End shopping" width="30%" alt="Select recipe">
-</p>
-<p float="left">
-    <img src="./screenshots/drawer_open.png" title="Open drawer" width="30%" alt="Open drawer">
-    <img src="./screenshots/article_list.png" title="Article list" width="30%" alt="Article list">
-    <img src="./screenshots/end_shopping.png" title="End shopping" width="30%" alt="End shopping">
-</p>
-<p float="left">
-    <img src="./screenshots/logout.png" title="Logout" width="30%" alt="Logout">
-</p>
+#### Modern style
+
+| Login<br><img src="./screenshots/modern/login.png" width="250" alt="Login (modern style)"> | Connection to PocketBase<br><img src="./screenshots/modern/server_connection.png" width="250" alt="Connection to PocketBase (modern style)"> | Shopping list<br><img src="./screenshots/modern/shopping_list.png" width="250" alt="Shopping list (modern style)"> |
+|---|---|---|
+| A dark theme<br><img src="./screenshots/modern/dark_theme.png" width="250" alt="A dark theme (modern style)"> | Swipe right for amount<br><img src="./screenshots/modern/swipe_right.png" width="250" alt="Swipe right for amount (modern style)"> | Swipe left for edit or duplicate<br><img src="./screenshots/modern/swipe_left.png" width="250" alt="Swipe left for edit or duplicate (modern style)"> |
+| Search article<br><img src="./screenshots/modern/search_article.png" width="250" alt="Search article (modern style)"> | Change article<br><img src="./screenshots/modern/change_article.png" width="250" alt="Change article (modern style)"> | Article list<br><img src="./screenshots/modern/article_list.png" width="250" alt="Article list (modern style)"> |
+| Recipe list<br><img src="./screenshots/modern/recipe_list.png" width="250" alt="Recipe list (modern style)"> | Change recipe<br><img src="./screenshots/modern/change_recipe.png" width="250" alt="Change recipe (modern style)"> | Select recipe<br><img src="./screenshots/modern/select_recipe.png" width="250" alt="Select recipe (modern style)"> |
+| Menu<br><img src="./screenshots/modern/menu.png" width="250" alt="Menu (modern style)"> | End shopping<br><img src="./screenshots/modern/end_shopping.png" width="250" alt="End shopping (modern style)"> | Logout<br><img src="./screenshots/modern/logout.png" width="250" alt="Logout (modern style)"> |
+
+#### Classic style
+
+| Login<br><img src="./screenshots/classic/login.png" width="250" alt="Login (classic style)"> | Connection to PocketBase<br><img src="./screenshots/classic/server_connection.png" width="250" alt="Connection to PocketBase (classic style)"> | Shopping list<br><img src="./screenshots/classic/shopping_list.png" width="250" alt="Shopping list (classic style)"> |
+|---|---|---|
+| A dark theme<br><img src="./screenshots/classic/dark_theme.png" width="250" alt="A dark theme (classic style)"> | Swipe right for amount<br><img src="./screenshots/classic/swipe_right.png" width="250" alt="Swipe right for amount (classic style)"> | Swipe left for edit or duplicate<br><img src="./screenshots/classic/swipe_left.png" width="250" alt="Swipe left for edit or duplicate (classic style)"> |
+| Search article<br><img src="./screenshots/classic/search_article.png" width="250" alt="Search article (classic style)"> | Change article<br><img src="./screenshots/classic/change_article.png" width="250" alt="Change article (classic style)"> | Article list<br><img src="./screenshots/classic/article_list.png" width="250" alt="Article list (classic style)"> |
+| Recipe list<br><img src="./screenshots/classic/recipe_list.png" width="250" alt="Recipe list (classic style)"> | Change recipe<br><img src="./screenshots/classic/change_recipe.png" width="250" alt="Change recipe (classic style)"> | Select recipe<br><img src="./screenshots/classic/select_recipe.png" width="250" alt="Select recipe (classic style)"> |
+| Menu<br><img src="./screenshots/classic/menu.png" width="250" alt="Menu (classic style)"> | End shopping<br><img src="./screenshots/classic/end_shopping.png" width="250" alt="End shopping (classic style)"> | Logout<br><img src="./screenshots/classic/logout.png" width="250" alt="Logout (classic style)"> |
 
 ### Here are some tips for the shopping list:
 
@@ -67,7 +56,8 @@ on [fly.io](https://github.com/pocketbase/pocketbase/discussions/537) (discussio
 
 When the server can't be reached, an icon is displayed in the app bar.
 <p float="left">
-    <img src="./screenshots/no_connection.png" title="No connection" width="50%" alt="No connection">
+    <img src="./screenshots/modern/no_connection.png" title="No connection (modern style)" width="30%" alt="No connection (modern style)">
+    <img src="./screenshots/classic/no_connection.png" title="No connection (classic style)" width="30%" alt="No connection (classic style)">
 </p>
 
 
@@ -204,6 +194,16 @@ the content of the `./lib/l10n/*.arb` files or if you are compiling the source f
     > flutter gen-l10n
 
 This will update or create the files in `.dart_tool/flutter_gen/gen_l10n`.
+
+## Update the screenshots
+
+When the layout has changed, run this command to recreate all screenshots in `./screenshots/modern` and
+`./screenshots/classic`:
+
+    > flutter test tool/screenshots/create_screenshots.dart
+
+It needs neither a device nor a running PocketBase. The script runs the app against a fake PocketBase server, whose
+demo data can be changed in `./tool/screenshots/fake_pocketbase.dart`.
 
 ## PocketBase running on fly.io
 
