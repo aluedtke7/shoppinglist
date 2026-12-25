@@ -61,3 +61,4 @@ flatpak/.flatpak-builder
 flatpak/build-dir
 flatpak/repo
 /lib/src/generated/i18n/
+/shoppinglist.keystore
