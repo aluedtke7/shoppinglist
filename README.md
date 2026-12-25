@@ -236,6 +236,11 @@ When the layout has changed, run this command to recreate all screenshots in `./
 It needs neither a device nor a running PocketBase. The script runs the app against a fake PocketBase server, whose
 demo data can be changed in `./tool/screenshots/fake_pocketbase.dart`.
 
+## Create a new release on Github
+Increment the version in `pubspec.yaml` i.e. from 1.5.0+1 to 1.5.1+1 and run:
+
+    gh release create v1.5.1 --target main --title "1.5.1" --generate-notes
+
 ## PocketBase running on fly.io
 
 In the following chapters I show some useful commands to help you manage PocketBase on fly.io. 
