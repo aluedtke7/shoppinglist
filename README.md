@@ -156,9 +156,9 @@ To create a release build, run a command like this:
 ## Android releases
 
 Publishing a release on GitHub starts the workflow [android-release.yml](./.github/workflows/android-release.yml). It
-builds the APK and attaches it to the release. The Android app looks for a new release when it is started or brought
-back to the foreground (at most once per hour) and offers the update as soon as the APK is attached.
-Drafts and pre-releases are ignored.
+builds the APK, attaches it to the release and adds the commits since the previous release to the release notes.
+The Android app looks for a new release when it is started or brought back to the foreground (at most once per hour)
+and offers the update as soon as the APK is attached. Drafts and pre-releases are ignored.
 
 To create a release:
 
