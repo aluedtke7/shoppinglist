@@ -23,6 +23,7 @@ on [fly.io](https://github.com/pocketbase/pocketbase/discussions/537) (discussio
 - two UI styles (modern and classic), switchable in the menu
 - localization (English and German)
 - it works on Android, iOS, Linux, macOS, Windows and Web (also WebAssembly)
+- the Android app shows a hint when there is a new release and can download and install it
 
 ### Screenshots
 
@@ -151,6 +152,36 @@ To create a release build, run a command like this:
     > flutter build ios
     > flutter build macos
     > flutter build web --wasm
+
+## Android releases
+
+Publishing a release on GitHub starts the workflow [android-release.yml](./.github/workflows/android-release.yml). It
+builds the APK and attaches it to the release. The Android app looks for a new release when it is started or brought
+back to the foreground (at most once per hour) and offers the update as soon as the APK is attached.
+Drafts and pre-releases are ignored.
+
+To create a release:
+
+1. increase `version` in `pubspec.yaml` (both parts, i.e. `1.5.0+5`), commit and push
+2. publish a release on GitHub with the matching tag, i.e. `v1.5.0`
+
+### Signing
+
+Android only installs an update that is signed with the same key as the installed app. Create a keystore **once** and
+keep a backup of it and its password. If it gets lost, everyone has to uninstall and reinstall the app.
+
+    > keytool -genkeypair -v -keystore ~/shoppinglist.keystore -alias shoppinglist -keyalg RSA -keysize 4096 -validity 10000
+
+Store it in the secrets of the GitHub repository (the last three commands ask for the value):
+
+    > base64 -i ~/shoppinglist.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+    > gh secret set ANDROID_KEYSTORE_PASSWORD
+    > gh secret set ANDROID_KEY_ALIAS
+    > gh secret set ANDROID_KEY_PASSWORD
+
+An app that was built locally without this keystore is signed with the debug key and has to be uninstalled once before
+the first release can be installed. To sign a local build with the keystore, set the environment variables
+`ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 
 ## Using Visual Studio Code
 

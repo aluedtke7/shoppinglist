@@ -88,5 +88,11 @@
   "p_edit_change": "Artikel ändern",
   "p_edit_delete": "Artikel löschen",
   "p_edit_unique_error": "Artikelname muss einmalig sein",
-  "p_edit_delete_q": "Soll der Artikel '{name}' wirklich gelöscht werden?"
+  "p_edit_delete_q": "Soll der Artikel '{name}' wirklich gelöscht werden?",
+
+  "update_available": "Version {v} ist verfügbar.",
+  "update_later": "Später",
+  "update_install": "Aktualisieren",
+  "update_downloading": "Update wird geladen … {percent} %",
+  "update_failed": "Das Update ist fehlgeschlagen."
 }

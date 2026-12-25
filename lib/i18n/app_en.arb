@@ -143,5 +143,25 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "update_available": "Version {v} is available.",
+  "@update_available": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "update_later": "Later",
+  "update_install": "Update",
+  "update_downloading": "Downloading update … {percent}%",
+  "@update_downloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "update_failed": "The update failed."
 }

@@ -18,8 +18,11 @@ import 'package:shoppinglist/classic/view/login_page.dart' as classic;
 import 'package:shoppinglist/classic/view/recipe_edit_page.dart' as classic;
 import 'package:shoppinglist/classic/view/recipe_page.dart' as classic;
 import 'package:shoppinglist/component/custom_themes.dart';
+import 'package:shoppinglist/component/update_banner.dart';
 import 'package:shoppinglist/provider/pocket_base_prov.dart';
 import 'package:shoppinglist/provider/ui_style_provider.dart';
+import 'package:shoppinglist/provider/update_provider.dart';
+import 'package:shoppinglist/service/update_service.dart';
 import 'package:shoppinglist/src/generated/i18n/app_localizations.dart';
 import 'package:shoppinglist/view/active_page.dart';
 import 'package:shoppinglist/view/article_edit_page.dart';
@@ -37,6 +40,9 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (context) => PocketBaseProvider()),
         ChangeNotifierProvider.value(value: uiStyle),
+        // The releases on GitHub contain an app for Android only.
+        if (!kIsWeb && Platform.isAndroid)
+          ChangeNotifierProvider(create: (context) => UpdateProvider(UpdateService())..check()),
       ],
       child: const MyApp(),
     ),
@@ -92,7 +98,11 @@ class _MyAppState extends State<MyApp> {
         child: Consumer<PocketBaseProvider>(
           builder: (context, pbp, _) => MaterialApp(
             title: 'Shoppinglist',
-            builder: (ctx, child) => SafeArea(top: false, bottom: true, child: child!),
+            builder: (ctx, child) => SafeArea(
+              top: false,
+              bottom: true,
+              child: Column(children: [Expanded(child: child!), const UpdateBanner()]),
+            ),
             theme: ThemeProvider.themeOf(context).data,
             locale: _locale,
             localizationsDelegates: [
